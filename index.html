@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: #0d0d2b;
+    font-family: Arial;
+    color: white;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* شاشة البداية */
+.start-screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #0d0d2b;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.start-btn {
+    padding: 15px 30px;
+    font-size: 18px;
+    background: #ff6f91;
+    border: none;
+    color: white;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.countdown {
+    font-size: 40px;
+    margin-top: 20px;
+}
+
+/* المحتوى */
+.container {
+    text-align: center;
+    display: none;
+}
+
+h1 {
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #fff; }
+    to { text-shadow: 0 0 20px #ff6f91; }
+}
+
+/* كتابة الاسم */
+.name-animate {
+    animation: pop 1s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+}
+
+/* الكيكة */
+.cake-img {
+    position: relative;
+    width: 220px;
+    margin: auto;
+}
+
+.cake-img img {
+    width: 100%;
+}
+
+.cakeName {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 22px;
+    font-weight: bold;
+    text-shadow: 0 0 10px black;
+}
+
+/* زر */
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #ff6f91;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+}
+
+/* دخان */
+.smoke {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: gray;
+    border-radius: 50%;
+    opacity: 0;
+}
+
+@keyframes smokeUp {
+    0% { transform: translateY(0); opacity: 0.8; }
+    100% { transform: translateY(-80px); opacity: 0; }
+}
+
+/* مفرقعات */
+.firework {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+@keyframes explode {
+    0% { transform: translate(0,0); opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+}
+
+/* وميض */
+.flash {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: white;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* اهتزاز */
+@keyframes shake {
+    0% { transform: translate(0); }
+    25% { transform: translate(5px); }
+    50% { transform: translate(-5px); }
+    75% { transform: translate(5px); }
+    100% { transform: translate(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="start-screen" id="startScreen">
+    <button class="start-btn" onclick="startCountdown()">ابدأ المفاجأة 🎉</button>
+    <div class="countdown" id="countdown"></div>
+</div>
+
+<div class="container" id="mainContent">
+    <h1 id="title">🎉 Happy Birthday 🎉</h1>
+
+    <div class="cake-img">
+        <img src="cake.png">
+        <div class="cakeName name-animate" id="cakeName">Name</div>
+    </div>
+
+    <button onclick="blowCandle()">اطفئ الشمعة 🎂</button>
+</div>
+
+<div class="flash" id="flash"></div>
+
+<audio id="music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="boom">
+    <source src="boom.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const music = document.getElementById("music");
+const boom = document.getElementById("boom");
+
+const params = new URLSearchParams(window.location.search);
+const name = params.get("name") || "صديقي";
+
+document.getElementById("title").innerText = "🎉 Happy Birthday " + name + " 🎉";
+document.getElementById("cakeName").innerText = name;
+
+// عداد
+function startCountdown() {
+    let count = 3;
+    const el = document.getElementById("countdown");
+
+    let interval = setInterval(() => {
+        el.innerText = count;
+        count--;
+
+        if (count < 0) {
+            clearInterval(interval);
+            startApp();
+        }
+    }, 1000);
+}
+
+function startApp() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+    music.play();
+}
+
+// إطفاء
+function blowCandle() {
+
+    // اهتزاز
+    document.body.style.animation = "shake 0.3s";
+
+    // دخان
+    for (let i = 0; i < 10; i++) {
+        let s = document.createElement("div");
+        s.className = "smoke";
+        s.style.left = (window.innerWidth/2 + (Math.random()*40-20)) + "px";
+        s.style.top = (window.innerHeight/2 - 80) + "px";
+        s.style.animation = "smokeUp 2s forwards";
+        document.body.appendChild(s);
+    }
+
+    createFireworks();
+
+    alert("🎉 كل عام وأنت بخير يا " + name + " 🎂");
+}
+
+// مفرقعات
+function createFireworks() {
+
+    for (let i = 0; i < 7; i++) {
+
+        let centerX = Math.random() * window.innerWidth;
+        let centerY = Math.random() * (window.innerHeight / 2);
+
+        boom.currentTime = 0;
+        boom.play();
+        flashEffect();
+
+        for (let j = 0; j < 40; j++) {
+
+            let fw = document.createElement("div");
+            fw.className = "firework";
+
+            let angle = Math.random() * 2 * Math.PI;
+            let distance = Math.random() * 150;
+
+            let x = Math.cos(angle) * distance + "px";
+            let y = Math.sin(angle) * distance + "px";
+
+            fw.style.left = centerX + "px";
+            fw.style.top = centerY + "px";
+            fw.style.background = `hsl(${Math.random()*360},100%,60%)`;
+
+            fw.style.setProperty("--x", x);
+            fw.style.setProperty("--y", y);
+
+            fw.style.animation = "explode 1s ease-out forwards";
+
+            document.body.appendChild(fw);
+        }
+    }
+}
+
+function flashEffect() {
+    let flash = document.getElementById("flash");
+    flash.style.opacity = "0.8";
+    setTimeout(() => flash.style.opacity = "0", 100);
+}
+</script>
+
+</body>
+</html>
